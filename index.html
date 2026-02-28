@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Contrato Fácil — Gere contratos sem advogado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0A0908;
+    --surface: #131210;
+    --card: #181614;
+    --border: #242220;
+    --border-h: #3A3830;
+    --gold: #B8963C;
+    --gold-l: #D4AF54;
+    --gold-glow: rgba(184,150,60,0.10);
+    --text: #EDEAE4;
+    --muted: #7A7568;
+    --faint: #2E2C28;
+    --green: #4FAD78;
+    --red: #D95C48;
+    --blue: #4A9AC8;
+    --purple: #9A72C4;
+    --orange: #D4824A;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Instrument Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  }
+
+  /* ── TOP BAR ── */
+  #topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,9,8,0.9); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    height: 56px; padding: 0 clamp(16px,4vw,44px);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'IM Fell English', serif;
+    font-size: 18px; color: var(--gold-l); letter-spacing: 0.04em;
+  }
+  .credits-chip {
+    display: flex; align-items: center; gap: 7px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 13px;
+    font-size: 13px; color: var(--gold-l); font-weight: 600;
+  }
+  .btn-gold {
+    background: var(--gold); color: var(--bg);
+    border: none; border-radius: 8px; padding: 7px 16px;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+    font-family: 'Instrument Sans', sans-serif; letter-spacing: 0.03em;
+    transition: background 0.15s;
+  }
+  .btn-gold:hover { background: var(--gold-l); }
+
+  /* ── SCREENS ── */
+  .screen { display: none; position: relative; z-index: 1; }
+  .screen.active { display: block; }
+
+  /* ── HERO ── */
+  #hero {
+    text-align: center;
+    padding: clamp(56px,9vw,96px) clamp(16px,4vw,44px) clamp(44px,7vw,72px);
+    border-bottom: 1px solid var(--border);
+    position: relative; overflow: hidden;
+  }
+  #hero::before {
+    content: '';
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse 75% 55% at 50% 0%, rgba(184,150,60,0.10) 0%, transparent 68%);
+  }
+  .hero-badge {
+    display: inline-block; margin-bottom: 22px;
+    background: rgba(184,150,60,0.08); border: 1px solid rgba(184,150,60,0.22);
+    border-radius: 100px; padding: 5px 18px;
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--gold-l);
+  }
+  h1 {
+    font-family: 'IM Fell English', serif;
+    font-size: clamp(30px,6vw,56px); font-weight: 400;
+    color: var(--text); line-height: 1.2; margin-bottom: 18px;
+  }
+  h1 em { color: var(--gold-l); font-style: italic; }
+  .hero-sub {
+    color: var(--muted); font-size: clamp(13px,2vw,16px);
+    max-width: 500px; margin: 0 auto 30px; line-height: 1.8;
+  }
+  .hero-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(79,173,120,0.07); border: 1px solid rgba(79,173,120,0.22);
+    border-radius: 100px; padding: 7px 18px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block; }
+  .hero-pill span { font-size: 12px; color: var(--green); }
+
+  /* ── SEARCH ── */
+  #search-wrap {
+    max-width: 540px; margin: 32px auto 0;
+    padding: 0 clamp(16px,4vw,44px);
+  }
+  .search-box {
+    position: relative;
+  }
+  .search-icon {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    font-size: 15px; opacity: 0.4; pointer-events: none;
+  }
+  #search-input {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 11px 14px 11px 40px;
+    color: var(--text); font-size: 14px; outline: none;
+    font-family: 'Instrument Sans', sans-serif;
+    transition: border-color 0.2s;
+  }
+  #search-input:focus { border-color: var(--gold); }
+  #search-input::placeholder { color: var(--muted); }
+
+  /* ── CATALOG ── */
+  #catalog {
+    max-width: 1120px; margin: 0 auto;
+    padding: clamp(32px,5vw,56px) clamp(16px,4vw,44px) 80px;
+  }
+  .cat-section { margin-bottom: 48px; }
+  .cat-header {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+  }
+  .cat-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;
+  }
+  .cat-line { flex: 1; height: 1px; }
+  .cat-count { font-size: 11px; color: var(--muted); }
+  .contracts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .contract-card {
+    background: rgba(24,22,20,0.5); border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px 16px; cursor: pointer;
+    transition: all 0.18s ease; display: flex; flex-direction: column; gap: 8px;
+  }
+  .contract-card:hover {
+    background: var(--card); border-color: var(--gold);
+    transform: translateY(-2px);
+  }
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; }
+  .card-icon { font-size: 22px; }
+  .card-tags { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+  .tag {
+    font-size: 9px; padding: 2px 7px; border-radius: 100px;
+    letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700;
+  }
+  .tag-popular { background: rgba(79,173,120,0.12); color: var(--green); border: 1px solid rgba(79,173,120,0.3); }
+  .tag-atencao { background: rgba(217,92,72,0.10); color: var(--red); border: 1px solid rgba(217,92,72,0.3); }
+  .tag-exec { background: rgba(74,154,200,0.10); color: var(--blue); border: 1px solid rgba(74,154,200,0.3); }
+  .card-name { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .card-desc { font-size: 11px; color: var(--muted); line-height: 1.5; flex: 1; }
+  .card-foot {
+    display: flex; align-items: center; justify-content: space-between; margin-top: 4px;
+  }
+  .card-credit { font-size: 11px; color: var(--gold); }
+  .card-btn {
+    font-size: 11px; padding: 3px 10px; border-radius: 6px;
+    border: 1px solid var(--faint); color: var(--muted);
+    background: transparent; transition: all 0.15s; cursor: pointer;
+    font-family: 'Instrument Sans', sans-serif;
+  }
+  .contract-card:hover .card-btn {
+    border-color: var(--gold); color: var(--bg); background: var(--gold);
+  }
+  .no-results {
+    text-align: center; padding: 60px 0; color: var(--muted);
+    display: none;
+  }
+  .no-results-icon { font-size: 36px; margin-bottom: 12px; }
+
+  /* ── INFO STRIP ── */
+  .info-strip {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: clamp(22px,3vw,32px) clamp(20px,3vw,36px);
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr));
+    gap: 24px; margin-top: 24px;
+  }
+  .info-item-icon { font-size: 20px; margin-bottom: 6px; }
+  .info-item-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .info-item-sub { font-size: 11px; color: var(--muted); }
+
+  /* ── FORM SCREEN ── */
+  #form-screen { max-width: 940px; margin: 0 auto; padding: clamp(32px,5vw,56px) clamp(16px,4vw,44px); }
+  .back-btn {
+    background: none; border: none; color: var(--muted); cursor: pointer;
+    font-size: 13px; margin-bottom: 28px; padding: 0; display: flex;
+    align-items: center; gap: 6px; font-family: 'Instrument Sans', sans-serif;
+  }
+  .back-btn:hover { color: var(--text); }
+  .form-title-row { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .form-icon { font-size: 28px; }
+  .form-title { font-family: 'IM Fell English', serif; font-size: 24px; font-weight: 400; }
+  .form-subtitle { color: var(--muted); font-size: 13px; margin-bottom: 32px; line-height: 1.6; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+  @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block; font-size: 11px; color: var(--muted);
+    margin-bottom: 5px; letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .field input, .field select, .field textarea {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 13px; color: var(--text); font-size: 13px;
+    outline: none; font-family: 'Instrument Sans', sans-serif;
+    transition: border-color 0.2s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--gold); }
+  .field textarea { resize: vertical; min-height: 72px; }
+  .field select { appearance: none; cursor: pointer; }
+  .field input::placeholder, .field textarea::placeholder { color: var(--muted); opacity: 0.6; }
+  .disclaimer-box {
+    margin-top: 8px; padding: 12px 16px; border-radius: 8px;
+    background: rgba(184,150,60,0.04); border: 1px solid rgba(184,150,60,0.12);
+    font-size: 11px; color: var(--muted); line-height: 1.6;
+  }
+  .btn-generate {
+    margin-top: 20px; width: 100%; padding: 14px;
+    background: var(--gold); color: var(--bg);
+    border: none; border-radius: 10px; font-size: 15px; font-weight: 700;
+    cursor: pointer; font-family: 'IM Fell English', serif; letter-spacing: 0.04em;
+    transition: all 0.2s;
+  }
+  .btn-generate:hover { background: var(--gold-l); }
+  .btn-generate:disabled { background: var(--faint); color: var(--muted); cursor: not-allowed; }
+
+  /* ── RESULT SCREEN ── */
+  #result-screen { max-width: 840px; margin: 0 auto; padding: clamp(32px,5vw,56px) clamp(16px,4vw,44px); }
+  .result-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 24px; gap: 12px; flex-wrap: wrap;
+  }
+  .result-status { font-size: 11px; color: var(--green); letter-spacing: 0.12em; margin-bottom: 5px; }
+  .result-title { font-family: 'IM Fell English', serif; font-size: 20px; font-weight: 400; }
+  .result-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-outline {
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); border-radius: 8px; padding: 7px 14px;
+    cursor: pointer; font-size: 12px; font-family: 'Instrument Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold-l); }
+  .btn-outline.copied { color: var(--green); border-color: var(--green); }
+  .contract-paper {
+    background: #FAFAF6; color: #1C1A16;
+    border-radius: 10px; padding: clamp(24px,4vw,48px) clamp(20px,5vw,56px);
+    font-family: 'DM Mono', monospace; font-size: 12.5px; line-height: 1.9;
+    white-space: pre-wrap; border: 1px solid #DDD;
+    max-height: 68vh; overflow-y: auto;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  }
+  .result-back { margin-top: 20px; background: none; border: none; color: var(--muted); cursor: pointer; font-size: 12px; font-family: 'Instrument Sans', sans-serif; }
+  .result-back:hover { color: var(--text); }
+
+  /* ── MODAL ── */
+  #modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.82); align-items: center; justify-content: center; padding: 24px;
+  }
+  #modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 36px 32px; max-width: 480px; width: 100%;
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .modal-title { font-family: 'IM Fell English', serif; font-size: 20px; font-weight: 400; }
+  .modal-close { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; }
+  .modal-sub { color: var(--muted); font-size: 12px; margin-bottom: 24px; }
+  .pkg-card {
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 18px; cursor: pointer; margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: border-color 0.15s;
+  }
+  .pkg-card:hover { border-color: var(--gold); }
+  .pkg-name { font-weight: 600; margin-bottom: 3px; font-size: 14px; }
+  .pkg-note { font-size: 11px; color: var(--muted); }
+  .pkg-price { font-size: 18px; font-weight: 700; color: var(--gold-l); font-family: 'IM Fell English', serif; }
+  .modal-footer { font-size: 10px; color: var(--faint); text-align: center; margin-top: 12px; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
+  .screen.active { animation: fadeIn 0.25s ease; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header id="topbar">
+  <div class="logo">⚖️ Contrato Fácil</div>
+  <div style="display:flex;gap:10px;align-items:center">
+    <div class="credits-chip">🪙 <span id="credits-display">5</span> créditos</div>
+    <button class="btn-gold" onclick="openModal()">+ Recarregar</button>
+  </div>
+</header>
+
+<!-- HOME SCREEN -->
+<div id="home-screen" class="screen active">
+  <div id="hero">
+    <div class="hero-badge" id="contract-count-badge">23 modelos disponíveis</div>
+    <h1>Contratos válidos,<br><em>sem precisar de advogado.</em></h1>
+    <p class="hero-sub">Preencha as informações em linguagem simples. Receba o contrato formatado, pronto para assinar. Milhões de pessoas já fazem isso — só organizamos o processo.</p>
+    <div class="hero-pill">
+      <span class="dot"></span>
+      <span>Editor automático de modelos — não é consultoria jurídica</span>
+    </div>
+  </div>
+
+  <div id="search-wrap">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="Buscar contrato..." oninput="filterContracts(this.value)">
+    </div>
+  </div>
+
+  <div id="catalog"></div>
+</div>
+
+<!-- FORM SCREEN -->
+<div id="form-screen" class="screen">
+  <button class="back-btn" onclick="showScreen('home-screen')">← Voltar aos contratos</button>
+  <div class="form-title-row">
+    <span class="form-icon" id="form-icon"></span>
+    <h2 class="form-title" id="form-title"></h2>
+  </div>
+  <p class="form-subtitle">Preencha os dados. Linguagem simples — sem juridiquês.</p>
+  <div class="form-grid" id="form-left-col"></div>
+  <div class="disclaimer-box">⚠️ Modelo padrão. Para situações específicas ou de alto valor, consulte um advogado.</div>
+  <button class="btn-generate" id="btn-generate" onclick="generateContract()">✦ Gerar contrato — 1 crédito</button>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="result-screen" class="screen">
+  <div class="result-header">
+    <div>
+      <div class="result-status">✓ CONTRATO GERADO</div>
+      <div class="result-title" id="result-title"></div>
+    </div>
+    <div class="result-actions">
+      <button class="btn-outline" id="btn-copy" onclick="copyContract()">📋 Copiar</button>
+      <button class="btn-outline" onclick="downloadContract()">⬇️ Baixar .txt</button>
+      <button class="btn-gold" onclick="showScreen('home-screen')">Novo contrato</button>
+    </div>
+  </div>
+  <div class="contract-paper" id="contract-output"></div>
+  <button class="result-back" onclick="showScreen('home-screen')">← Voltar ao início</button>
+</div>
+
+<!-- MODAL -->
+<div id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Recarregar créditos</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <p class="modal-sub">Créditos não expiram. Use quando quiser.</p>
+    <div class="pkg-card" onclick="buyCredits(50,50)">
+      <div><div class="pkg-name">Starter — 50 créditos</div><div class="pkg-note">1 crédito = R$ 1,00</div></div>
+      <div class="pkg-price">R$ 50</div>
+    </div>
+    <div class="pkg-card" onclick="buyCredits(150,120)">
+      <div><div class="pkg-name">Profissional — 150 créditos</div><div class="pkg-note">1 crédito ≈ R$ 0,80 — 20% off</div></div>
+      <div class="pkg-price">R$ 120</div>
+    </div>
+    <div class="pkg-card" onclick="buyCredits(500,350)">
+      <div><div class="pkg-name">Empresarial — 500 créditos</div><div class="pkg-note">1 crédito ≈ R$ 0,70 — melhor custo</div></div>
+      <div class="pkg-price">R$ 350</div>
+    </div>
+    <p class="modal-footer">Demonstração — sem cobrança real</p>
+  </div>
+</div>
+
+<script>
+// ─── UTILS ───────────────────────────────────────────────────────────────────
+function numExt(n) {
+  n = parseInt(n) || 0;
+  const u = ["","um","dois","três","quatro","cinco","seis","sete","oito","nove","dez","onze","doze","treze","quatorze","quinze","dezesseis","dezessete","dezoito","dezenove"];
+  const dz = ["","","vinte","trinta","quarenta","cinquenta","sessenta","setenta","oitenta","noventa"];
+  const c = ["","cem","duzentos","trezentos","quatrocentos","quinhentos","seiscentos","setecentos","oitocentos","novecentos"];
+  if (n === 0) return "zero";
+  if (n < 0) return "menos " + numExt(-n);
+  if (n < 20) return u[n];
+  if (n < 100) return dz[Math.floor(n/10)] + (n%10 ? " e " + u[n%10] : "");
+  if (n === 100) return "cem";
+  if (n < 1000) return c[Math.floor(n/100)] + (n%100 ? " e " + numExt(n%100) : "");
+  const m = Math.floor(n/1000);
+  return (m === 1 ? "mil" : numExt(m) + " mil") + (n%1000 ? " e " + numExt(n%1000) : "");
+}
+function valExt(v) {
+  const val = parseFloat(v) || 0;
+  const int = Math.floor(val);
+  const cts = Math.round((val - int) * 100);
+  return `R$ ${val.toLocaleString("pt-BR",{minimumFractionDigits:2})} (${numExt(int)} reais${cts ? ` e ${numExt(cts)} centavos` : ""})`;
+}
+function fmtData(d) {
+  if (!d) return "___/___/______";
+  const [y,m,day] = d.split("-");
+  const M = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+  return `${parseInt(day)} de ${M[parseInt(m)-1]} de ${y}`;
+}
+function addMonths(dateStr, months) {
+  if (!dateStr) return "___/___/______";
+  const d = new Date(dateStr + "T12:00:00");
+  d.setMonth(d.getMonth() + parseInt(months||0));
+  return fmtData(d.toISOString().split("T")[0]);
+}
+function line(n=62) { return "─".repeat(n); }
+function sigs(p1,c1,p2,c2) {
+  const L = "______________________________";
+  return `\n\n     ${L}          ${L}\n     ${(p1||"PARTE 1").toUpperCase().substring(0,30)}          ${(p2||"PARTE 2").toUpperCase().substring(0,30)}\n     CPF: ${c1||"___.___.___-__"}                     CPF: ${c2||"___.___.___-__"}\n\n\n     ${L}          ${L}\n     TESTEMUNHA 1                         TESTEMUNHA 2\n     CPF:                                 CPF:\n`;
+}
+const DISC = `\n${line()}\n⚠️  AVISO LEGAL\nModelo padrão gerado automaticamente. Não constitui consultoria\njurídica nem garante eficácia em situações específicas.\nPara casos de alto valor ou complexidade, consulte um advogado.\n\nGerado por Contrato Fácil  •  contratofacil.com.br\n${line()}`;
+
+// ─── GERADORES ───────────────────────────────────────────────────────────────
+const G = {
+  aluguelApartamento(d) {
+    const prazo = parseInt(d.prazo_meses)||12;
+    return `CONTRATO DE LOCAÇÃO RESIDENCIAL\n${"═".repeat(62)}\n\nPelo presente instrumento, as partes celebram CONTRATO DE\nLOCAÇÃO RESIDENCIAL, regido pela Lei nº 8.245/1991.\n\nPARTES\n\nLOCADOR: ${d.locador_nome||"___________________"}\nCPF: ${d.locador_cpf||"___.___.___-__"}\n\nLOCATÁRIO: ${d.locatario_nome||"___________________"}\nCPF: ${d.locatario_cpf||"___.___.___-__"}\n\nCLÁUSULA 1ª — OBJETO\nO LOCADOR cede ao LOCATÁRIO, em regime de locação, o imóvel\nresidencial situado em: ${d.endereco||"___________________"}, para\nuso residencial exclusivo.\n\nCLÁUSULA 2ª — PRAZO\nInício: ${fmtData(d.data_inicio)} — Término: ${addMonths(d.data_inicio, prazo)}\nDuração: ${prazo} (${numExt(prazo)}) meses.\n${prazo >= 30 ? "\nDireito de preferência na venda garantido (art. 27, Lei 8.245/91).\n" : ""}\nCLÁUSULA 3ª — ALUGUEL\nValor mensal: ${valExt(d.valor)}\nVencimento: dia ${d.dia_vencimento||"__"} de cada mês.\nAtraso: multa de 10% + juros de 1% a.m. + correção pelo IGPM/FGV.\n\nCLÁUSULA 4ª — REAJUSTE ANUAL\nReajuste pelo IGPM/FGV acumulado dos 12 meses anteriores.\n\nCLÁUSULA 5ª — CAUÇÃO\nDepósito: ${valExt(d.deposito)}\nDevolvido em até 30 dias após o término, descontados danos/débitos.\n\nCLÁUSULA 6ª — DESPESAS\nResponsabilidade do LOCATÁRIO: água, energia, gás, internet,\nIPTU proporcional${d.condominio === "Sim" ? ", taxa de condomínio" : ""} e despesas ordinárias.\n\nCLÁUSULA 7ª — RESCISÃO ANTECIPADA\nMulta: ${Math.floor(prazo/4)} aluguéis, proporcional ao tempo restante\n(art. 4º, Lei 8.245/91).\n\nCLÁUSULA 8ª — FORO\n${d.cidade||"___________"} — jurisdição exclusiva.\n\nLocal e data: _____________, ${fmtData(d.data_inicio)}.${sigs(d.locador_nome,d.locador_cpf,d.locatario_nome,d.locatario_cpf)}${DISC}`;
+  },
+  aluguelQuarto(d) {
+    const prazo = parseInt(d.prazo_meses)||12;
+    return `CONTRATO DE LOCAÇÃO DE QUARTO RESIDENCIAL\n${"═".repeat(62)}\n\nRegido pela Lei nº 8.245/1991.\n\nPARTES\n\nLOCADOR: ${d.locador_nome||"___________________"} — CPF: ${d.locador_cpf||"___.___.___-__"}\nLOCATÁRIO: ${d.locatario_nome||"___________________"} — CPF: ${d.locatario_cpf||"___.___.___-__"}\n\nCLÁUSULA 1ª — OBJETO\nLocação do ${d.quarto||"quarto"} em: ${d.endereco||"___________________"}.\nÁreas comuns de uso compartilhado conforme regras da casa.\n\nCLÁUSULA 2ª — PRAZO\n${prazo} (${numExt(prazo)}) meses: ${fmtData(d.data_inicio)} a ${addMonths(d.data_inicio, prazo)}.\n${prazo >= 12 ? "Prorrogação por prazo indeterminado se não rescindido (art. 47, Lei 8.245/91).\n" : ""}\nCLÁUSULA 3ª — VALOR\n${valExt(d.valor)} mensais, vencimento dia ${d.dia_vencimento||"__"}.\nAtraso: multa 2% + juros 1% a.m.\n\nCLÁUSULA 4ª — CAUÇÃO\n${valExt(d.deposito)}, restituível ao término deduzidos danos/débitos.\n\nCLÁUSULA 5ª — OBRIGAÇÕES\n(a) Manter o quarto limpo; (b) Respeitar sossego e regras;\n(c) Não sublocar sem autorização; (d) Não fazer modificações.\n\nCLÁUSULA 6ª — RESCISÃO\nMulta de 1 aluguel por rescisão antecipada.\n\nLocal e data: _____________, ${fmtData(d.data_inicio)}.${sigs(d.locador_nome,d.locador_cpf,d.locatario_nome,d.locatario_cpf)}${DISC}`;
+  },
+  contratoGaveta(d) {
+    const saldo = parseFloat(d.valor_total||0) - parseFloat(d.entrada||0);
+    const parcelas = parseInt(d.parcelas)||1;
+    return `PROMESSA DE COMPRA E VENDA — CONTRATO DE GAVETA\n${"═".repeat(62)}\n\n⚠️ Este contrato não transfere propriedade legal. Para segurança\njurídica plena, registre escritura no Cartório de Registro de Imóveis.\n${line()}\n\nPARTES\n\nVENDEDOR: ${d.vendedor_nome||"___________________"} — CPF: ${d.vendedor_cpf||"___.___.___-__"}\nCOMPRADOR: ${d.comprador_nome||"___________________"} — CPF: ${d.comprador_cpf||"___.___.___-__"}\n\nCLÁUSULA 1ª — IMÓVEL\n${d.descricao_imovel||"___________________"}\nMatrícula nº ${d.matricula||"_______"} — ${d.cartorio||"Cartório de Registro de Imóveis"}.\n\nCLÁUSULA 2ª — PREÇO E PAGAMENTO\nPreço total: ${valExt(d.valor_total)}\nEntrada paga na assinatura: ${valExt(d.entrada)}\nSaldo: ${valExt(saldo)} em ${parcelas} parcelas mensais\nde ${valExt(saldo/parcelas)} a partir de ${fmtData(d.data_inicio)}.\n\nCLÁUSULA 3ª — POSSE\nO COMPRADOR recebe posse direta na assinatura, arcando com\nIPTU, condomínio e encargos a partir desta data.\n\nCLÁUSULA 4ª — INADIMPLEMENTO\nAtraso superior a 30 dias autoriza rescisão com perda de 20%\ndos valores pagos; COMPRADOR desocupa em 30 dias.\n\nCLÁUSULA 5ª — ESCRITURA\nApós quitação, VENDEDOR outorga escritura em até 60 dias.\n\nLocal e data: _____________, ${fmtData(d.data_inicio)}.${sigs(d.vendedor_nome,d.vendedor_cpf,d.comprador_nome,d.comprador_cpf)}${DISC}`;
+  },
+  compraVendaVeiculo(d) {
+    return `CONTRATO DE COMPRA E VENDA DE VEÍCULO\n${"═".repeat(62)}\n\nPARTES\n\nVENDEDOR: ${d.vendedor_nome||"___________________"}\nCPF: ${d.vendedor_cpf||"___.___.___-__"} — Endereço: ${d.vendedor_endereco||"___"}\n\nCOMPRADOR: ${d.comprador_nome||"___________________"}\nCPF: ${d.comprador_cpf||"___.___.___-__"} — Endereço: ${d.comprador_endereco||"___"}\n\nCLÁUSULA 1ª — VEÍCULO\nMarca/Modelo: ${d.marca_modelo||"___________________"}\nAno fab./modelo: ${d.ano||"____"}/${d.ano_modelo||"____"} — Cor: ${d.cor||"___"}\nPlaca: ${d.placa||"_______"} — Chassi: ${d.chassi||"___________________"}\nRENAVAM: ${d.renavam||"___________"}\n\nCLÁUSULA 2ª — PREÇO\n${valExt(d.valor)} — Pagamento: ${d.forma_pagamento||"à vista"}.\n\nCLÁUSULA 3ª — ESTADO\nVendido no estado em que se encontra, vistoriado pelo COMPRADOR.\n${d.restricoes ? `Pendências declaradas pelo VENDEDOR:\n${d.restricoes}` : "VENDEDOR declara: livre de multas, IPVA, licenciamento e restrições."}\n\nCLÁUSULA 4ª — TRANSFERÊNCIA\nDocumentação para DETRAN entregue em até 30 dias.\nTaxas de transferência: por conta do COMPRADOR.\n\nCLÁUSULA 5ª — RESPONSABILIDADE\nA partir da assinatura, infrações e acidentes são de\nresponsabilidade do COMPRADOR.\n\nLocal e data: _____________, ${fmtData(d.data_inicio)}.${sigs(d.vendedor_nome,d.vendedor_cpf,d.comprador_nome,d.comprador_cpf)}${DISC}`;
+  },
+  compraVendaImovel(d) {
+    return `CONTRATO DE COMPRA E VENDA DE IMÓVEL\n${"═".repeat(62)}\n\nPARTES\n\nVENDEDOR: ${d.vendedor_nome||"___________________"} — CPF/CNPJ: ${d.vendedor_cpf||"___"}\nCOMPRADOR: ${d.comprador_nome||"___________________"} — CPF: ${d.comprador_cpf||"___"}\n\nCLÁUSULA 1ª — IMÓVEL\n${d.descricao||"___________________"}\nEndereço: ${d.endereco||"___________________"} — Área: ${d.area||"____"} m²\nMatrícula nº ${d.matricula||"_______"} — ${d.cartorio||"Cartório de Registro de Imóveis"}\n\nCLÁUSULA 2ª — PREÇO\n${valExt(d.valor)} — ${d.pagamento||"à vista"}.\n\nCLÁUSULA 3ª — SITUAÇÃO DO IMÓVEL\nVENDEDOR declara imóvel livre de ônus, dívidas, hipotecas\ne disputas judiciais, de sua integral propriedade.\n\nCLÁUSULA 4ª — ENTREGA\nEntrega em ${fmtData(d.data_entrega||d.data_inicio)}, com chaves e documentação.\n\nCLÁUSULA 5ª — ESCRITURA\nEscritura pública em até ${d.prazo_escritura||"60"} dias após quitação.\n\nCLÁUSULA 6ª — FORO — ${d.cidade||"___________"}.\n\nLocal e data: _____________, ${fmtData(d.data_inicio)}.${sigs(d.vendedor_nome,d.vendedor_cpf,d.comprador_nome,d.comprador_cpf)}${DISC}`;
+  },
+  prestacaoServicos(d) {
+    return `CONTRATO DE PRESTAÇÃO DE SERVIÇOS\n${"═".repeat(62)}\n\nCONTRATANTE: ${d.contratante_nome||"___________________"} — CPF/CNPJ: ${d.contratante_cpf||"___"}\nPRESTADOR: ${d.prestador_nome||"___________________"} — CPF: ${d.prestador_cpf||"___"}\n\nCLÁUSULA 1ª — OBJETO\n${d.servico||"Descrição do serviço."}\n\nCLÁUSULA 2ª — PRAZO\nInício: ${fmtData(d.data_inicio)} — Conclusão em ${d.prazo_dias||"__"} (${numExt(parseInt(d.prazo_dias)||0)}) dias.\n\nCLÁUSULA 3ª — VALOR E PAGAMENTO\n${valExt(d.valor)} — ${d.forma_pagamento||"a combinar"}.\nAtraso implica multa 2% + juros 1% a.m.\n\nCLÁUSULA 4ª — OBRIGAÇÕES DO PRESTADOR\n(a) Executar com qualidade no prazo; (b) Comunicar impedimentos;\n(c) Guardar sigilo de informações confidenciais.\n\nCLÁUSULA 5ª — OBRIGAÇÕES DO CONTRATANTE\n(a) Fornecer materiais/informações; (b) Pagar nos prazos;\n(c) Revisar e aprovar entregas em até 5 dias úteis.\n\nCLÁUSULA 6ª — VÍNCULO\nSem vínculo empregatício. PRESTADOR responde por seus tributos.\n\nCLÁUSULA 7ª — RESCISÃO\nAviso prévio de 15 dias. Indenização proporcional ao executado.\n\nLocal e data: _____________, ${fmtData(d.data_inicio)}.${sigs(d.contratante_nome,d.contratante_cpf,d.prestador_nome,d.prestador_cpf)}${DISC}`;
+  },
+  comodato(d) {
+    return `CONTRATO DE COMODATO\n${"═".repeat(62)}\n\nArts. 579–585 do Código Civil Brasileiro.\n\nCOMODANTE: ${d.comodante_nome||"___________________"} — CPF: ${d.comodante_cpf||"___"}\nCOMODATÁRIO: ${d.comodatario_nome||"___________________"} — CPF: ${d.comodatario_cpf||"___"}\n\nCLÁUSULA 1ª — BEM\n${d.bem||"Descrição do bem."}\n\nCLÁUSULA 2ª — FINALIDADE\n${d.finalidade||"___________________"} (uso exclusivo, vedada cessão a terceiros).\n\nCLÁUSULA 3ª — GRATUIDADE — Empréstimo sem qualquer pagamento.\n\nCLÁUSULA 4ª — PRAZO\n${d.prazo_meses||"__"} (${numExt(parseInt(d.prazo_meses)||0)}) meses: ${fmtData(d.data_inicio)} a ${addMonths(d.data_inicio, d.prazo_meses)}.\nRescisão com aviso prévio de 30 dias.\n\nCLÁUSULA 5ª — OBRIGAÇÕES\nConservar, manter, devolver sem danos. Comunicar sinistros.\nResponde por perdas e extravio (art. 583, CC).\n\nCLÁUSULA 6ª — DEVOLUÇÃO\nAté 5 dias úteis após o término. Mora: multa diária de 1% do valor.\n\nLocal e data: _____________, ${fmtData(d.data_inicio)}.${sigs(d.comodante_nome,d.comodante_cpf,d.comodatario_nome,d.comodatario_cpf)}${DISC}`;
+  },
+  parceria(d) {
+    const p1 = parseInt(d.parte1_percentual)||50;
+    const p2 = parseInt(d.parte2_percentual)||(100-p1);
+    return `CONTRATO DE PARCERIA COMERCIAL\n${"═".repeat(62)}\n\n1º PARCEIRO: ${d.parte1_nome||"___________________"} — CPF: ${d.parte1_cpf||"___"}\n2º PARCEIRO: ${d.parte2_nome||"___________________"} — CPF: ${d.parte2_cpf||"___"}\n\nCLÁUSULA 1ª — OBJETO\n${d.objeto||"Descrição da atividade conjunta."}\n\nCLÁUSULA 2ª — PARTICIPAÇÃO\n${d.parte1_nome||"1º PARCEIRO"}: ${p1}% (${numExt(p1)} por cento)\n${d.parte2_nome||"2º PARCEIRO"}: ${p2}% (${numExt(p2)} por cento)\nDistribuições mensais após apuração de resultados.\n\nCLÁUSULA 3ª — PRAZO\n${d.duracao_meses||"__"} (${numExt(parseInt(d.duracao_meses)||0)}) meses: ${fmtData(d.data_inicio)} a ${addMonths(d.data_inicio, d.duracao_meses)}.\n\nCLÁUSULA 4ª — OBRIGAÇÕES\nDedicação acordada, registros transparentes, sem concorrência.\n\nCLÁUSULA 5ª — DECISÕES — Consenso obrigatório. Impasse → mediação.\n\nCLÁUSULA 6ª — RESCISÃO — Aviso de 30 dias. Ativos divididos proporcionalmente.\n\nLocal e data: _____________, ${fmtData(d.data_inicio)}.${sigs(d.parte1_nome,d.parte1_cpf,d.parte2_nome,d.parte2_cpf)}${DISC}`;
+  },
+  doacaoBens(d) {
+    return `CONTRATO DE DOAÇÃO DE BENS MÓVEIS\n${"═".repeat(62)}\n\nArts. 538–564 do Código Civil Brasileiro.\n\nDOADOR: ${d.doador_nome||"___________________"} — CPF: ${d.doador_cpf||"___"}\nDONATÁRIO: ${d.donatario_nome||"___________________"} — CPF: ${d.donatario_cpf||"___"}\n\nCLÁUSULA 1ª — OBJETO\n${d.bem||"Descrição dos bens."}\nValor estimado: ${valExt(d.valor_estimado)}\n\nCLÁUSULA 2ª — ACEITAÇÃO — DONATÁRIO aceita plenamente.\n\nCLÁUSULA 3ª — ENCARGOS\n${d.encargo ? `Doação modal — condicionada a:\n${d.encargo}` : "Doação pura e simples, sem condições ou encargos."}\n\nCLÁUSULA 4ª — GARANTIAS\nDOADOR declara ser legítimo proprietário, livre de ônus.\n\nCLÁUSULA 5ª — EFEITOS — Imediatos a partir da assinatura.\n\nLocal e data: _____________, ${fmtData(d.data_inicio)}.${sigs(d.doador_nome,d.doador_cpf,d.donatario_nome,d.donatario_cpf)}${DISC}`;
+  },
+  confissaoDivida(d) {
+    const parcelas = parseInt(d.parcelas)||1;
+    const valor = parseFloat(d.valor)||0;
+    return `CONFISSÃO DE DÍVIDA COM PROMESSA DE PAGAMENTO\n${"═".repeat(62)}\n\nCREDOR: ${d.credor_nome||"___________________"} — CPF: ${d.credor_cpf||"___"}\nDEVEDOR: ${d.devedor_nome||"___________________"} — CPF: ${d.devedor_cpf||"___"}\n\nCLÁUSULA 1ª — DÍVIDA\nO DEVEDOR reconhece dever ao CREDOR: ${valExt(d.valor)}\nOrigem: ${d.origem||"___________________"}\n\nCLÁUSULA 2ª — PAGAMENTO\n${d.forma||"À vista"} a partir de ${fmtData(d.data_inicio)}.\n${parcelas > 1 ? `${parcelas} parcelas mensais de ${valExt(valor/parcelas)}.` : ""}\n\nCLÁUSULA 3ª — ENCARGOS\nAtraso: multa 2% + juros 1% a.m. + correção pelo IPCA.\n\nCLÁUSULA 4ª — VENCIMENTO ANTECIPADO\nAtraso de 2 parcelas autoriza cobrança do saldo total.\n\nCLÁUSULA 5ª — TÍTULO EXECUTIVO\nInstrumento reconhecido como título executivo extrajudicial\n(art. 784, III do CPC). Pode ser cobrado diretamente na Justiça.\n\nLocal e data: _____________, ${fmtData(d.data_inicio)}.${sigs(d.credor_nome,d.credor_cpf,d.devedor_nome,d.devedor_cpf)}${DISC}`;
+  },
+  empregodomestico(d) {
+    return `CONTRATO DE TRABALHO DOMÉSTICO\n${"═".repeat(62)}\n\nLei Complementar nº 150/2015 — Lei dos Domésticos.\n\nEMPREGADOR: ${d.empregador_nome||"___________________"} — CPF: ${d.empregador_cpf||"___"}\nEndereço: ${d.endereco||"___________________"}\n\nEMPREGADO(A): ${d.empregado_nome||"___________________"} — CPF: ${d.empregado_cpf||"___"}\n\nCLÁUSULA 1ª — FUNÇÃO\n${d.funcao||"Auxiliar de serviços gerais domésticos."}\n\nCLÁUSULA 2ª — JORNADA\n${d.horas_dia||"8"}h diárias, ${d.dias_semana||"5"} dias/semana (${d.dias||"segunda a sexta"}).\nHoras extras: acréscimo de 50% (art. 2º, LC 150/2015).\n\nCLÁUSULA 3ª — SALÁRIO\n${valExt(d.salario)} mensais, até o 5º dia útil do mês seguinte.\n\nCLÁUSULA 4ª — DIREITOS GARANTIDOS\nFGTS 8%, 13º salário, férias 30 dias + 1/3, INSS,\naviso prévio 30 dias, vale-transporte.\n\nCLÁUSULA 5ª — EXPERIÊNCIA\nContrato por ${d.experiencia||"90"} dias. Não rescindido → prazo indeterminado.\n\nLocal e data: _____________, ${fmtData(d.data_inicio)}.${sigs(d.empregador_nome,d.empregador_cpf,d.empregado_nome,d.empregado_cpf)}${DISC}`;
+  },
+  permuta(d) {
+    const va = parseFloat(d.valor_a||0), vb = parseFloat(d.valor_b||0);
+    const diff = Math.abs(va - vb);
+    return `CONTRATO DE PERMUTA (TROCA)\n${"═".repeat(62)}\n\nArts. 533–534 do Código Civil Brasileiro.\n\nTROCANTE A: ${d.parte1_nome||"___________________"} — CPF: ${d.parte1_cpf||"___"}\nTROCANTE B: ${d.parte2_nome||"___________________"} — CPF: ${d.parte2_cpf||"___"}\n\nCLÁUSULA 1ª — OBJETO\nTROCANTE A entrega: ${d.bem_a||"___________________"} (${valExt(d.valor_a)})\nTROCANTE B entrega: ${d.bem_b||"___________________"} (${valExt(d.valor_b)})\n\nCLÁUSULA 2ª — TORNA\n${va === vb ? "Bens de valor equivalente. Sem torna." : `Diferença de ${valExt(diff)} a ser paga por ${va > vb ? "TROCANTE B" : "TROCANTE A"}.`}\n\nCLÁUSULA 3ª — ESTADO\nCada parte declara o bem em bom estado, livre de ônus.\n\nCLÁUSULA 4ª — GARANTIA DE EVICÇÃO\nPartes respondem reciprocamente (art. 447, CC).\n\nCLÁUSULA 5ª — EFEITOS — Imediatos após assinatura.\n\nLocal e data: _____________, ${fmtData(d.data_inicio)}.${sigs(d.parte1_nome,d.parte1_cpf,d.parte2_nome,d.parte2_cpf)}${DISC}`;
+  },
+  uniaoEstavel(d) {
+    return `CONTRATO DE UNIÃO ESTÁVEL\n${"═".repeat(62)}\n\nArts. 1.723–1.727 do Código Civil Brasileiro.\n\nCOMPANHEIRO(A) 1: ${d.parte1_nome||"___________________"} — CPF: ${d.parte1_cpf||"___"}\nNascimento: ${d.parte1_nasc||"__/__/____"} — Estado civil: ${d.parte1_estado||"solteiro(a)"}\n\nCOMPANHEIRO(A) 2: ${d.parte2_nome||"___________________"} — CPF: ${d.parte2_cpf||"___"}\nNascimento: ${d.parte2_nasc||"__/__/____"} — Estado civil: ${d.parte2_estado||"solteiro(a)"}\n\nCLÁUSULA 1ª — RECONHECIMENTO\nAs partes declaram convivência em união estável, pública,\ncontinuada e duradoura, com objetivo de constituição de família,\ndesde ${fmtData(d.data_inicio)}.\n\nCLÁUSULA 2ª — REGIME DE BENS\nRegime adotado: ${d.regime||"comunhão parcial de bens"} (art. 1.725, CC).\n\nCLÁUSULA 3ª — BENS ANTERIORES\nBens pré-existentes: propriedade exclusiva de cada companheiro.\n\nCLÁUSULA 4ª — BENS NA UNIÃO\n${(d.regime||"").includes("separação") ? "Separação total: cada parte mantém exclusividade sobre seus bens." : "Bens adquiridos onerosamente durante a união comunicam-se."}\n\nCLÁUSULA 5ª — DISSOLUÇÃO\nPor mútuo consentimento ou declaração unilateral.\n\n⚠️ Recomenda-se reconhecimento de firma em Cartório de Notas.\n\nLocal e data: _____________, ${fmtData(d.data_inicio)}.${sigs(d.parte1_nome,d.parte1_cpf,d.parte2_nome,d.parte2_cpf)}${DISC}`;
+  },
+  empreitada(d) {
+    return `CONTRATO DE EMPREITADA — OBRA E REFORMA\n${"═".repeat(62)}\n\nDONO DA OBRA: ${d.dono_nome||"___________________"} — CPF: ${d.dono_cpf||"___"}\nEMPREITEIRO: ${d.empreiteiro_nome||"___________________"} — CPF/CNPJ: ${d.empreiteiro_cpf||"___"}\n\nCLÁUSULA 1ª — OBJETO\n${d.objeto||"Descrição da obra."}\nEndereço: ${d.endereco||"___________________"}\n\nCLÁUSULA 2ª — MODALIDADE\n${d.modalidade === "mao_obra" ? "MÃO DE OBRA — materiais por conta do dono da obra." : "EMPREITADA GLOBAL — materiais e mão de obra do empreiteiro."}\n\nCLÁUSULA 3ª — PRAZO\nInício: ${fmtData(d.data_inicio)} — ${d.prazo_dias||"__"} (${numExt(parseInt(d.prazo_dias)||0)}) dias corridos.\nMulta por atraso injustificado: ${valExt(d.multa_atraso||500)}/dia.\n\nCLÁUSULA 4ª — VALOR\n${valExt(d.valor)} — ${d.pagamento||"30% início / 40% metade / 30% entrega"}.\n\nCLÁUSULA 5ª — GARANTIA\n${d.garantia||"5"} anos contra defeitos estruturais (art. 618, CC).\n\nCLÁUSULA 6ª — RESPONSABILIDADES\nEMPREITEIRO: segurança dos trabalhadores, qualidade, danos a terceiros.\n\nLocal e data: _____________, ${fmtData(d.data_inicio)}.${sigs(d.dono_nome,d.dono_cpf,d.empreiteiro_nome,d.empreiteiro_cpf)}${DISC}`;
+  },
+  representacaoComercial(d) {
+    return `CONTRATO DE REPRESENTAÇÃO COMERCIAL AUTÔNOMA\n${"═".repeat(62)}\n\nLei nº 4.886/1965 e alterações.\n\nREPRESENTADA: ${d.representada_nome||"___________________"} — CNPJ/CPF: ${d.representada_cnpj||"___"}\nREPRESENTANTE: ${d.representante_nome||"___________________"} — CPF: ${d.representante_cpf||"___"}\nReg. CORE nº: ${d.core||"___________"}\n\nCLÁUSULA 1ª — OBJETO\nRepresentação comercial de: ${d.produtos||"___________________"}\n\nCLÁUSULA 2ª — TERRITÓRIO\nZona exclusiva: ${d.territorio||"___________________"}\n\nCLÁUSULA 3ª — COMISSÃO\n${d.comissao||"__"}% (${numExt(parseInt(d.comissao)||0)} por cento) sobre vendas recebidas.\nPagamento até dia ${d.dia_pagamento||"10"} do mês seguinte.\n\nCLÁUSULA 4ª — PRAZO — ${d.prazo_tipo||"Indeterminado"}, desde ${fmtData(d.data_inicio)}.\n\nCLÁUSULA 5ª — OBRIGAÇÕES\nPromoção ativa, relatórios mensais, sem concorrentes, zelar pela imagem.\n\nCLÁUSULA 6ª — RESCISÃO\nAviso prévio de ${d.aviso||"30"} dias + indenização (art. 27, §1º, Lei 4.886/65).\n\nLocal e data: _____________, ${fmtData(d.data_inicio)}.${sigs(d.representada_nome,d.representada_cnpj,d.representante_nome,d.representante_cpf)}${DISC}`;
+  },
+  cessaoDireitos(d) {
+    return `CONTRATO DE CESSÃO DE DIREITOS\n${"═".repeat(62)}\n\nCEDENTE: ${d.cedente_nome||"___________________"} — CPF: ${d.cedente_cpf||"___"}\nCESSIONÁRIO: ${d.cessionario_nome||"___________________"} — CPF/CNPJ: ${d.cessionario_cpf||"___"}\n\nCLÁUSULA 1ª — OBJETO\n${d.direitos||"Descrição dos direitos cedidos."}\n\nCLÁUSULA 2ª — NATUREZA\n${d.onerosa === "sim" ? `Cessão ONEROSA: ${valExt(d.valor)}` : "Cessão GRATUITA, sem contraprestação."}\n\nCLÁUSULA 3ª — EXTENSÃO — ${d.extensao||"Total e definitiva"}.\n\nCLÁUSULA 4ª — EXCLUSIVIDADE\n${d.exclusiva === "sim" ? "EXCLUSIVA — cedente não pode ceder os mesmos direitos a terceiros." : "NÃO EXCLUSIVA — cedente pode ceder a outros."}\n\nCLÁUSULA 5ª — GARANTIAS\nCEDENTE declara ser titular legítimo, livre de ônus e litígios.\n\nLocal e data: _____________, ${fmtData(d.data_inicio)}.${sigs(d.cedente_nome,d.cedente_cpf,d.cessionario_nome,d.cessionario_cpf)}${DISC}`;
+  },
+  sigilo(d) {
+    return `ACORDO DE CONFIDENCIALIDADE — NDA\n${"═".repeat(62)}\n\nDIVULGADOR: ${d.divulgador_nome||"___________________"} — CPF/CNPJ: ${d.divulgador_cpf||"___"}\nRECEPTOR: ${d.receptor_nome||"___________________"} — CPF/CNPJ: ${d.receptor_cpf||"___"}\n\nCLÁUSULA 1ª — CONTEXTO\n${d.contexto||"Negociação comercial entre as partes."}\n\nCLÁUSULA 2ª — INFORMAÇÕES PROTEGIDAS\nDados financeiros, estratégias, segredos industriais, clientes,\ntecnologias, processos e qualquer info marcada "CONFIDENCIAL".\n\nCLÁUSULA 3ª — OBRIGAÇÕES\nNão divulgar, usar apenas para a finalidade acordada,\nproteger com o mesmo cuidado das próprias informações.\n\nCLÁUSULA 4ª — PRAZO\n${d.prazo_anos||"3"} (${numExt(parseInt(d.prazo_anos)||3)}) anos a partir de ${fmtData(d.data_inicio)},\nindependente do encerramento da relação principal.\n\nCLÁUSULA 5ª — PENALIDADE\nViolação: ${valExt(d.multa||10000)} + perdas e danos comprovados.\n\nCLÁUSULA 6ª — EXCLUSÕES\nNão são confidenciais: info já públicas ou exigidas por autoridade.\n\nLocal e data: _____________, ${fmtData(d.data_inicio)}.${sigs(d.divulgador_nome,d.divulgador_cpf,d.receptor_nome,d.receptor_cpf)}${DISC}`;
+  },
+  exclusividadeVendas(d) {
+    return `CONTRATO DE EXCLUSIVIDADE COMERCIAL\n${"═".repeat(62)}\n\nFORNECEDOR: ${d.fornecedor_nome||"___________________"} — CNPJ/CPF: ${d.fornecedor_cpf||"___"}\nDISTRIBUIDOR EXCLUSIVO: ${d.distribuidor_nome||"___________________"} — CNPJ/CPF: ${d.distribuidor_cpf||"___"}\n\nCLÁUSULA 1ª — OBJETO\nExclusividade de: ${d.produtos||"___________________"}\n\nCLÁUSULA 2ª — TERRITÓRIO — ${d.territorio||"___________________"}\n\nCLÁUSULA 3ª — VOLUME MÍNIMO\nCompra mínima mensal: ${valExt(d.volume_minimo)}\n\nCLÁUSULA 4ª — PRAZO\n${d.prazo_meses||"12"} (${numExt(parseInt(d.prazo_meses)||12)}) meses: ${fmtData(d.data_inicio)} a ${addMonths(d.data_inicio, d.prazo_meses)}.\nRenovação automática se não rescindido com 60 dias de antecedência.\n\nCLÁUSULA 5ª — PREÇOS\nReajuste com mínimo 30 dias de antecedência.\n\nCLÁUSULA 6ª — RESCISÃO\nAtraso no volume mínimo por 2 meses: rescisão sem multa.\n\nLocal e data: _____________, ${fmtData(d.data_inicio)}.${sigs(d.fornecedor_nome,d.fornecedor_cpf,d.distribuidor_nome,d.distribuidor_cpf)}${DISC}`;
+  },
+  fornecimento(d) {
+    return `CONTRATO DE FORNECIMENTO\n${"═".repeat(62)}\n\nFORNECEDOR: ${d.fornecedor_nome||"___________________"} — CNPJ/CPF: ${d.fornecedor_cpf||"___"}\nCOMPRADOR: ${d.comprador_nome||"___________________"} — CNPJ/CPF: ${d.comprador_cpf||"___"}\n\nCLÁUSULA 1ª — PRODUTO\n${d.produto||"___________________"}\n\nCLÁUSULA 2ª — QUANTIDADE\n${d.quantidade||"___"} unidades ${d.frequencia||"por mês"}. Pedido mínimo: ${d.minimo||"___"} unidades.\n\nCLÁUSULA 3ª — PREÇO\n${valExt(d.preco_unit)} por unidade. Reajuste anual pelo IPCA.\n\nCLÁUSULA 4ª — ENTREGA\n${d.prazo_entrega||"__"} dias úteis após pedido confirmado.\nAtraso: multa de 0,5% do valor do pedido por dia.\n\nCLÁUSULA 5ª — PRAZO DO CONTRATO\n${d.duracao_meses||"12"} meses: ${fmtData(d.data_inicio)} a ${addMonths(d.data_inicio, d.duracao_meses)}.\n\nCLÁUSULA 6ª — PAGAMENTO — ${d.pagamento||"30 dias após a nota fiscal"}.\n\nCLÁUSULA 7ª — QUALIDADE\nFORNECEDOR garante conformidade com normas técnicas aplicáveis.\n\nLocal e data: _____________, ${fmtData(d.data_inicio)}.${sigs(d.fornecedor_nome,d.fornecedor_cpf,d.comprador_nome,d.comprador_cpf)}${DISC}`;
+  },
+  comodatoVeiculo(d) {
+    return `CONTRATO DE COMODATO DE VEÍCULO\n${"═".repeat(62)}\n\nCOMODANTE: ${d.comodante_nome||"___________________"} — CPF: ${d.comodante_cpf||"___"}\nCOMODATÁRIO: ${d.comodatario_nome||"___________________"} — CPF: ${d.comodatario_cpf||"___"}\n\nCLÁUSULA 1ª — VEÍCULO\nMarca/Modelo: ${d.marca_modelo||"___________________"} — Ano: ${d.ano||"____"}\nPlaca: ${d.placa||"_______"} — Chassi: ${d.chassi||"___________________"}\n\nCLÁUSULA 2ª — GRATUIDADE E FINALIDADE\nEmpréstimo gratuito para: ${d.finalidade||"uso pessoal"}.\n\nCLÁUSULA 3ª — PRAZO\n${d.prazo_meses||"__"} meses: ${fmtData(d.data_inicio)} a ${addMonths(d.data_inicio, d.prazo_meses)}.\n\nCLÁUSULA 4ª — OBRIGAÇÕES\nSeguro e revisões em dia, pagar multas/combustível, não ceder.\n\nCLÁUSULA 5ª — SEGURO\n${d.seguro === "comodatario" ? "COMODATÁRIO arca com o seguro durante o período." : "Seguro de responsabilidade do COMODANTE."}\n\nCLÁUSULA 6ª — RESPONSABILIDADE\nCOMODATÁRIO é responsável civil e criminalmente por incidentes durante o uso.\n\nLocal e data: _____________, ${fmtData(d.data_inicio)}.${sigs(d.comodante_nome,d.comodante_cpf,d.comodatario_nome,d.comodatario_cpf)}${DISC}`;
+  },
+  arrendamento(d) {
+    return `CONTRATO DE ARRENDAMENTO RURAL\n${"═".repeat(62)}\n\nDecreto nº 59.566/1966 — Estatuto da Terra.\n\nARRENDADOR: ${d.arrendador_nome||"___________________"} — CPF/CNPJ: ${d.arrendador_cpf||"___"}\nARRENDATÁRIO: ${d.arrendatario_nome||"___________________"} — CPF: ${d.arrendatario_cpf||"___"}\n\nCLÁUSULA 1ª — IMÓVEL RURAL\n"${d.nome_propriedade||"___________________"}" — ${d.municipio||"___________"}-${d.estado||"__"}\nÁrea: ${d.area||"____"} hectares.\n\nCLÁUSULA 2ª — FINALIDADE — ${d.finalidade||"Exploração agrícola"}.\n\nCLÁUSULA 3ª — PRAZO\nMínimo ${d.prazo_anos||"3"} (${numExt(parseInt(d.prazo_anos)||3)}) anos, a partir de ${fmtData(d.data_inicio)}.\n\nCLÁUSULA 4ª — ARRENDAMENTO\n${valExt(d.valor)} anuais — ${d.forma||"parcela única anual"}.\nLimite: 15% do valor cadastral (art. 95, Estatuto da Terra).\n\nCLÁUSULA 5ª — BENFEITORIAS\nBenfeitorias necessárias e úteis indenizadas ao término.\n\nCLÁUSULA 6ª — PREFERÊNCIA\nDireito de preferência na renovação (art. 95, XIV).\n\nLocal e data: _____________, ${fmtData(d.data_inicio)}.${sigs(d.arrendador_nome,d.arrendador_cpf,d.arrendatario_nome,d.arrendatario_cpf)}${DISC}`;
+  },
+  voluntariado(d) {
+    return `TERMO DE ADESÃO AO VOLUNTARIADO\n${"═".repeat(62)}\n\nLei nº 9.608/1998 — Lei do Voluntariado.\n\nORGANIZAÇÃO: ${d.org_nome||"___________________"} — CNPJ: ${d.org_cnpj||"___"}\nRepresentada por: ${d.org_representante||"___________________"}\n\nVOLUNTÁRIO(A): ${d.voluntario_nome||"___________________"} — CPF: ${d.voluntario_cpf||"___"}\n\nCLÁUSULA 1ª — ATIVIDADES\n${d.atividades||"Atividades conforme necessidade da organização."}\n\nCLÁUSULA 2ª — GRATUIDADE\nServiço inteiramente gratuito, sem vínculo empregatício,\nencargos trabalhistas ou previdenciários (art. 1º, Lei 9.608/98).\n\nCLÁUSULA 3ª — JORNADA\n${d.horas||"__"}h/semana — ${d.dias||"a combinar"}.\n\nCLÁUSULA 4ª — REEMBOLSO\n${d.reembolso === "sim" ? `Reembolso de despesas documentadas até R$ ${d.limite_reembolso||"__"}/mês.` : "Sem reembolso de despesas."}\n\nCLÁUSULA 5ª — PRAZO\nA partir de ${fmtData(d.data_inicio)}, por prazo ${d.prazo||"indeterminado"}.\nQualquer parte pode encerrar com 15 dias de aviso.\n\nLocal e data: _____________, ${fmtData(d.data_inicio)}.${sigs(d.org_nome,d.org_cnpj,d.voluntario_nome,d.voluntario_cpf)}${DISC}`;
+  },
+  franquia(d) {
+    return `CONTRATO DE FRANQUIA SIMPLES\n${"═".repeat(62)}\n\nLei nº 13.966/2019 — Lei de Franquia.\n\nFRANQUEADOR: ${d.franqueador_nome||"___________________"} — CNPJ: ${d.franqueador_cnpj||"___"}\nFRANQUEADO: ${d.franqueado_nome||"___________________"} — CPF/CNPJ: ${d.franqueado_cpf||"___"}\n\nCLÁUSULA 1ª — OBJETO\nLicença para operar a franquia "${d.marca||"___"}" conforme COF entregue.\n\nCLÁUSULA 2ª — TERRITÓRIO — ${d.territorio||"___________________"}\n\nCLÁUSULA 3ª — TAXAS\nTaxa inicial: ${valExt(d.taxa_inicial)}\nRoyalties: ${d.royalties||"__"}% + Fundo mkt: ${d.fundo_mkt||"__"}% do faturamento bruto.\n\nCLÁUSULA 4ª — PRAZO\n${d.prazo_anos||"5"} anos a partir de ${fmtData(d.data_inicio)}, renováveis.\n\nCLÁUSULA 5ª — SUPORTE\nTreinamento inicial, manual operacional, suporte técnico e marketing.\n\nCLÁUSULA 6ª — RESCISÃO — art. 8º, Lei 13.966/2019.\n\nLocal e data: _____________, ${fmtData(d.data_inicio)}.${sigs(d.franqueador_nome,d.franqueador_cnpj,d.franqueado_nome,d.franqueado_cpf)}${DISC}`;
+  },
+};
+
+// ─── CATÁLOGO DOS 23 CONTRATOS ───────────────────────────────────────────────
+const CATALOG = [
+  { categoria: "Moradia", emoji: "🏡", cor: "#4A9AC8",
+    contratos: [
+      { id:"aluguel-apartamento", icon:"🏢", name:"Aluguel de Casa / Apartamento", desc:"Locação de imóvel residencial completo", tags:["popular"], gen:"aluguelApartamento",
+        fields:[
+          {k:"locador_nome",l:"Nome do proprietário",t:"text",p:"João Silva"},
+          {k:"locador_cpf",l:"CPF do proprietário",t:"text",p:"000.000.000-00"},
+          {k:"locatario_nome",l:"Nome do inquilino",t:"text",p:"Maria Santos"},
+          {k:"locatario_cpf",l:"CPF do inquilino",t:"text",p:"000.000.000-00"},
+          {k:"endereco",l:"Endereço completo",t:"text",p:"Rua das Flores, 123, Apto 42"},
+          {k:"cidade",l:"Cidade",t:"text",p:"São Paulo"},
+          {k:"valor",l:"Valor do aluguel (R$)",t:"number",p:"2500"},
+          {k:"dia_vencimento",l:"Dia de vencimento",t:"number",p:"10"},
+          {k:"prazo_meses",l:"Prazo (meses)",t:"number",p:"30"},
+          {k:"data_inicio",l:"Data de início",t:"date"},
+          {k:"deposito",l:"Depósito caução (R$)",t:"number",p:"2500"},
+          {k:"condominio",l:"Inclui condomínio?",t:"select",o:["Não","Sim"]},
+        ]},
+      { id:"aluguel-quarto", icon:"🚪", name:"Aluguel de Quarto", desc:"Locação de quarto em residência compartilhada", tags:[], gen:"aluguelQuarto",
+        fields:[
+          {k:"locador_nome",l:"Nome do proprietário",t:"text",p:"Carlos Lima"},
+          {k:"locador_cpf",l:"CPF do proprietário",t:"text",p:"000.000.000-00"},
+          {k:"locatario_nome",l:"Nome do inquilino",t:"text",p:"Ana Costa"},
+          {k:"locatario_cpf",l:"CPF do inquilino",t:"text",p:"000.000.000-00"},
+          {k:"endereco",l:"Endereço do imóvel",t:"text",p:"Rua Palmeira, 55"},
+          {k:"quarto",l:"Identificação do quarto",t:"text",p:"Quarto dos fundos"},
+          {k:"valor",l:"Valor do aluguel (R$)",t:"number",p:"900"},
+          {k:"dia_vencimento",l:"Dia de vencimento",t:"number",p:"5"},
+          {k:"prazo_meses",l:"Prazo (meses)",t:"number",p:"12"},
+          {k:"data_inicio",l:"Data de início",t:"date"},
+          {k:"deposito",l:"Depósito caução (R$)",t:"number",p:"900"},
+        ]},
+      { id:"contrato-gaveta", icon:"🗂️", name:"Contrato de Gaveta", desc:"Promessa de compra/venda de imóvel sem escritura", tags:["atenção"], gen:"contratoGaveta",
+        fields:[
+          {k:"vendedor_nome",l:"Nome do vendedor",t:"text",p:"Pedro Alves"},
+          {k:"vendedor_cpf",l:"CPF do vendedor",t:"text",p:"000.000.000-00"},
+          {k:"comprador_nome",l:"Nome do comprador",t:"text",p:"Lucia Mendes"},
+          {k:"comprador_cpf",l:"CPF do comprador",t:"text",p:"000.000.000-00"},
+          {k:"descricao_imovel",l:"Descrição do imóvel",t:"textarea",p:"Apartamento 3 quartos, 80m², Centro"},
+          {k:"matricula",l:"Nº de matrícula",t:"text",p:"12345"},
+          {k:"cartorio",l:"Cartório de Registro",t:"text",p:"1º CRI de São Paulo"},
+          {k:"valor_total",l:"Valor total (R$)",t:"number",p:"250000"},
+          {k:"entrada",l:"Entrada (R$)",t:"number",p:"50000"},
+          {k:"parcelas",l:"Parcelas restantes",t:"number",p:"24"},
+          {k:"cidade",l:"Cidade",t:"text",p:"São Paulo"},
+          {k:"data_inicio",l:"Data de início",t:"date"},
+        ]},
+      { id:"arrendamento-rural", icon:"🌾", name:"Arrendamento Rural", desc:"Cessão de imóvel rural para exploração", tags:[], gen:"arrendamento",
+        fields:[
+          {k:"arrendador_nome",l:"Nome do arrendador",t:"text",p:"Fazenda São João"},
+          {k:"arrendador_cpf",l:"CPF/CNPJ do arrendador",t:"text",p:"000.000.000-00"},
+          {k:"arrendatario_nome",l:"Nome do arrendatário",t:"text",p:"Antônio Rural"},
+          {k:"arrendatario_cpf",l:"CPF do arrendatário",t:"text",p:"000.000.000-00"},
+          {k:"nome_propriedade",l:"Nome da propriedade",t:"text",p:"Fazenda Boa Esperança"},
+          {k:"municipio",l:"Município",t:"text",p:"Ribeirão Preto"},
+          {k:"estado",l:"Estado (UF)",t:"text",p:"SP"},
+          {k:"area",l:"Área (hectares)",t:"number",p:"50"},
+          {k:"finalidade",l:"Finalidade",t:"text",p:"plantio de soja e milho"},
+          {k:"prazo_anos",l:"Prazo (anos)",t:"number",p:"3"},
+          {k:"valor",l:"Valor anual (R$)",t:"number",p:"15000"},
+          {k:"forma",l:"Forma de pagamento",t:"select",o:["Parcela única anual","Semestral","Trimestral","Mensal"]},
+          {k:"data_inicio",l:"Data de início",t:"date"},
+        ]},
+    ]},
+  { categoria: "Compra e Venda", emoji: "⚖️", cor: "#B8963C",
+    contratos: [
+      { id:"cv-veiculo", icon:"🚗", name:"Compra e Venda de Veículo", desc:"Transferência de automóvel entre particulares", tags:["popular"], gen:"compraVendaVeiculo",
+        fields:[
+          {k:"vendedor_nome",l:"Nome do vendedor",t:"text",p:"Roberto Souza"},
+          {k:"vendedor_cpf",l:"CPF do vendedor",t:"text",p:"000.000.000-00"},
+          {k:"vendedor_endereco",l:"Endereço do vendedor",t:"text",p:"Rua A, 100"},
+          {k:"comprador_nome",l:"Nome do comprador",t:"text",p:"Fernanda Lima"},
+          {k:"comprador_cpf",l:"CPF do comprador",t:"text",p:"000.000.000-00"},
+          {k:"comprador_endereco",l:"Endereço do comprador",t:"text",p:"Av. B, 200"},
+          {k:"marca_modelo",l:"Marca e modelo",t:"text",p:"Toyota Corolla XEI"},
+          {k:"ano",l:"Ano de fabricação",t:"text",p:"2019"},
+          {k:"ano_modelo",l:"Ano do modelo",t:"text",p:"2020"},
+          {k:"cor",l:"Cor",t:"text",p:"Prata"},
+          {k:"placa",l:"Placa",t:"text",p:"ABC-1234"},
+          {k:"chassi",l:"Número do chassi",t:"text",p:"9BWZZZ377VT004251"},
+          {k:"renavam",l:"RENAVAM",t:"text",p:"00123456789"},
+          {k:"valor",l:"Valor de venda (R$)",t:"number",p:"75000"},
+          {k:"forma_pagamento",l:"Forma de pagamento",t:"select",o:["À vista na assinatura","Transferência bancária","Financiamento"]},
+          {k:"restricoes",l:"Pendências (vazio = nenhuma)",t:"textarea",p:""},
+          {k:"data_inicio",l:"Data da venda",t:"date"},
+        ]},
+      { id:"cv-imovel", icon:"🏗️", name:"Compra e Venda de Imóvel", desc:"Contrato particular para transferência de imóvel", tags:[], gen:"compraVendaImovel",
+        fields:[
+          {k:"vendedor_nome",l:"Nome do vendedor",t:"text",p:"Imobiliária XY"},
+          {k:"vendedor_cpf",l:"CPF/CNPJ do vendedor",t:"text",p:"00.000.000/0001-00"},
+          {k:"comprador_nome",l:"Nome do comprador",t:"text",p:"José Oliveira"},
+          {k:"comprador_cpf",l:"CPF do comprador",t:"text",p:"000.000.000-00"},
+          {k:"descricao",l:"Descrição do imóvel",t:"textarea",p:"Apartamento 2 quartos, 65m², varanda"},
+          {k:"endereco",l:"Endereço",t:"text",p:"Rua das Palmeiras, 400, Apto 12"},
+          {k:"matricula",l:"Matrícula (nº cartório)",t:"text",p:"45678"},
+          {k:"cartorio",l:"Cartório de Registro",t:"text",p:"2º CRI de Campinas"},
+          {k:"area",l:"Área (m²)",t:"number",p:"65"},
+          {k:"valor",l:"Preço de venda (R$)",t:"number",p:"320000"},
+          {k:"pagamento",l:"Forma de pagamento",t:"select",o:["À vista","Financiamento bancário","Parcelado entre as partes"]},
+          {k:"data_entrega",l:"Data de entrega",t:"date"},
+          {k:"prazo_escritura",l:"Prazo para escritura (dias)",t:"number",p:"60"},
+          {k:"cidade",l:"Cidade",t:"text",p:"Campinas"},
+          {k:"data_inicio",l:"Data do contrato",t:"date"},
+        ]},
+      { id:"permuta", icon:"🔄", name:"Permuta / Troca", desc:"Troca de bens entre duas partes", tags:[], gen:"permuta",
+        fields:[
+          {k:"parte1_nome",l:"Nome do Trocante A",t:"text",p:"Roberto Campos"},
+          {k:"parte1_cpf",l:"CPF do Trocante A",t:"text",p:"000.000.000-00"},
+          {k:"parte2_nome",l:"Nome do Trocante B",t:"text",p:"Sandra Lima"},
+          {k:"parte2_cpf",l:"CPF do Trocante B",t:"text",p:"000.000.000-00"},
+          {k:"bem_a",l:"O que o Trocante A entrega",t:"textarea",p:"Moto Honda CG 160, placa XYZ-0001"},
+          {k:"valor_a",l:"Valor estimado do bem A (R$)",t:"number",p:"12000"},
+          {k:"bem_b",l:"O que o Trocante B entrega",t:"textarea",p:"Notebook Dell Inspiron 15"},
+          {k:"valor_b",l:"Valor estimado do bem B (R$)",t:"number",p:"3500"},
+          {k:"data_inicio",l:"Data da troca",t:"date"},
+        ]},
+      { id:"doacao", icon:"🎁", name:"Doação de Bens", desc:"Transferência gratuita de bem móvel", tags:[], gen:"doacaoBens",
+        fields:[
+          {k:"doador_nome",l:"Nome do doador",t:"text",p:"Avó Maria"},
+          {k:"doador_cpf",l:"CPF do doador",t:"text",p:"000.000.000-00"},
+          {k:"donatario_nome",l:"Nome de quem recebe",t:"text",p:"Pedro Neto"},
+          {k:"donatario_cpf",l:"CPF de quem recebe",t:"text",p:"000.000.000-00"},
+          {k:"bem",l:"Descrição do bem doado",t:"textarea",p:"Televisão Samsung 55\", Smart TV"},
+          {k:"valor_estimado",l:"Valor estimado (R$)",t:"number",p:"3000"},
+          {k:"encargo",l:"Condição/encargo (opcional)",t:"textarea",p:""},
+          {k:"data_inicio",l:"Data da doação",t:"date"},
+        ]},
+    ]},
+  { categoria: "Trabalho e Serviços", emoji: "💼", cor: "#9A72C4",
+    contratos: [
+      { id:"prestacao-servicos", icon:"🤝", name:"Prestação de Serviços", desc:"Contrato entre contratante e prestador autônomo", tags:["popular"], gen:"prestacaoServicos",
+        fields:[
+          {k:"contratante_nome",l:"Nome do contratante",t:"text",p:"Empresa ABC Ltda"},
+          {k:"contratante_cpf",l:"CPF/CNPJ do contratante",t:"text",p:"00.000.000/0001-00"},
+          {k:"prestador_nome",l:"Nome do prestador",t:"text",p:"Carlos Dev"},
+          {k:"prestador_cpf",l:"CPF do prestador",t:"text",p:"000.000.000-00"},
+          {k:"servico",l:"Descrição do serviço",t:"textarea",p:"Desenvolvimento de landing page"},
+          {k:"valor",l:"Valor total (R$)",t:"number",p:"5000"},
+          {k:"prazo_dias",l:"Prazo de entrega (dias)",t:"number",p:"30"},
+          {k:"data_inicio",l:"Data de início",t:"date"},
+          {k:"forma_pagamento",l:"Forma de pagamento",t:"select",o:["À vista na entrega","50% entrada + 50% entrega","3x mensais","Mensal"]},
+        ]},
+      { id:"emprego-domestico", icon:"🧹", name:"Emprego Doméstico", desc:"Contrato de trabalho para diaristas e mensalistas", tags:[], gen:"empregodomestico",
+        fields:[
+          {k:"empregador_nome",l:"Nome do empregador",t:"text",p:"Família Souza"},
+          {k:"empregador_cpf",l:"CPF do empregador",t:"text",p:"000.000.000-00"},
+          {k:"endereco",l:"Endereço de trabalho",t:"text",p:"Rua das Flores, 200 — Apto 81"},
+          {k:"empregado_nome",l:"Nome do(a) empregado(a)",t:"text",p:"Maria da Silva"},
+          {k:"empregado_cpf",l:"CPF do(a) empregado(a)",t:"text",p:"000.000.000-00"},
+          {k:"funcao",l:"Função",t:"text",p:"Serviços gerais (limpeza, cozinha, lavanderia)"},
+          {k:"salario",l:"Salário mensal (R$)",t:"number",p:"1600"},
+          {k:"horas_dia",l:"Horas diárias",t:"number",p:"8"},
+          {k:"dias_semana",l:"Dias por semana",t:"number",p:"5"},
+          {k:"dias",l:"Dias de trabalho",t:"text",p:"segunda a sexta-feira"},
+          {k:"experiencia",l:"Período de experiência (dias)",t:"number",p:"90"},
+          {k:"data_inicio",l:"Data de início",t:"date"},
+        ]},
+      { id:"empreitada", icon:"🔨", name:"Empreitada / Obra e Reforma", desc:"Contrato para construção, reforma ou instalação", tags:[], gen:"empreitada",
+        fields:[
+          {k:"dono_nome",l:"Nome do dono da obra",t:"text",p:"Paulo Andrade"},
+          {k:"dono_cpf",l:"CPF do dono da obra",t:"text",p:"000.000.000-00"},
+          {k:"empreiteiro_nome",l:"Nome do empreiteiro",t:"text",p:"Construtora FastBuild"},
+          {k:"empreiteiro_cpf",l:"CPF/CNPJ do empreiteiro",t:"text",p:"00.000.000/0001-00"},
+          {k:"objeto",l:"O que será feito",t:"textarea",p:"Reforma completa do banheiro social"},
+          {k:"endereco",l:"Endereço da obra",t:"text",p:"Rua B, 300 — Apto 5"},
+          {k:"modalidade",l:"Modalidade",t:"select",o:["global","mao_obra"]},
+          {k:"valor",l:"Valor total (R$)",t:"number",p:"12000"},
+          {k:"prazo_dias",l:"Prazo de execução (dias)",t:"number",p:"45"},
+          {k:"pagamento",l:"Forma de pagamento",t:"text",p:"30% início, 40% metade, 30% entrega"},
+          {k:"multa_atraso",l:"Multa/dia de atraso (R$)",t:"number",p:"200"},
+          {k:"garantia",l:"Garantia (anos)",t:"number",p:"5"},
+          {k:"data_inicio",l:"Data de início",t:"date"},
+        ]},
+      { id:"representacao", icon:"📊", name:"Representação Comercial", desc:"Contrato de representante autônomo de vendas", tags:[], gen:"representacaoComercial",
+        fields:[
+          {k:"representada_nome",l:"Nome da empresa representada",t:"text",p:"Distribuidora Nacional"},
+          {k:"representada_cnpj",l:"CNPJ da empresa",t:"text",p:"00.000.000/0001-00"},
+          {k:"representante_nome",l:"Nome do representante",t:"text",p:"Luiz Vendas"},
+          {k:"representante_cpf",l:"CPF do representante",t:"text",p:"000.000.000-00"},
+          {k:"core",l:"Registro CORE (nº)",t:"text",p:"12345"},
+          {k:"produtos",l:"Produtos a representar",t:"textarea",p:"Linha de cosméticos"},
+          {k:"territorio",l:"Território de atuação",t:"text",p:"Região Sul do Brasil"},
+          {k:"comissao",l:"Comissão (%)",t:"number",p:"8"},
+          {k:"dia_pagamento",l:"Dia de pagamento das comissões",t:"number",p:"10"},
+          {k:"prazo_tipo",l:"Tipo de prazo",t:"select",o:["indeterminado","determinado — 12 meses","determinado — 24 meses"]},
+          {k:"aviso",l:"Aviso prévio (dias)",t:"number",p:"30"},
+          {k:"data_inicio",l:"Data de início",t:"date"},
+        ]},
+      { id:"voluntariado", icon:"💛", name:"Trabalho Voluntário", desc:"Termo de adesão para voluntário em ONG ou entidade", tags:[], gen:"voluntariado",
+        fields:[
+          {k:"org_nome",l:"Nome da organização",t:"text",p:"Instituto Mãos que Ajudam"},
+          {k:"org_cnpj",l:"CNPJ da organização",t:"text",p:"00.000.000/0001-00"},
+          {k:"org_representante",l:"Representante legal",t:"text",p:"Diretora Sônia Freitas"},
+          {k:"voluntario_nome",l:"Nome do(a) voluntário(a)",t:"text",p:"Bruna Esperança"},
+          {k:"voluntario_cpf",l:"CPF do(a) voluntário(a)",t:"text",p:"000.000.000-00"},
+          {k:"atividades",l:"Atividades voluntárias",t:"textarea",p:"Reforço escolar de matemática"},
+          {k:"horas",l:"Horas semanais",t:"number",p:"4"},
+          {k:"dias",l:"Dias de atuação",t:"text",p:"sábados das 9h às 13h"},
+          {k:"reembolso",l:"Reembolso de despesas?",t:"select",o:["não","sim"]},
+          {k:"limite_reembolso",l:"Limite mensal (R$)",t:"number",p:"80"},
+          {k:"prazo",l:"Duração",t:"select",o:["indeterminado","6 meses","12 meses"]},
+          {k:"data_inicio",l:"Data de início",t:"date"},
+        ]},
+    ]},
+  { categoria: "Dívidas e Crédito", emoji: "💰", cor: "#4FAD78",
+    contratos: [
+      { id:"confissao-divida", icon:"📋", name:"Confissão de Dívida", desc:"Reconhecimento de débito com plano de pagamento", tags:["título executivo"], gen:"confissaoDivida",
+        fields:[
+          {k:"credor_nome",l:"Nome do credor",t:"text",p:"Lucas Ferreira"},
+          {k:"credor_cpf",l:"CPF do credor",t:"text",p:"000.000.000-00"},
+          {k:"devedor_nome",l:"Nome do devedor",t:"text",p:"Patricia Nunes"},
+          {k:"devedor_cpf",l:"CPF do devedor",t:"text",p:"000.000.000-00"},
+          {k:"valor",l:"Valor total da dívida (R$)",t:"number",p:"8000"},
+          {k:"origem",l:"Origem da dívida",t:"text",p:"empréstimo pessoal de novembro/2024"},
+          {k:"forma",l:"Forma de pagamento",t:"select",o:["À vista","2 parcelas mensais","3 parcelas mensais","6 parcelas mensais","12 parcelas mensais"]},
+          {k:"parcelas",l:"Número de parcelas",t:"number",p:"6"},
+          {k:"data_inicio",l:"Data da 1ª parcela",t:"date"},
+        ]},
+    ]},
+  { categoria: "Acordos e Cessões", emoji: "🤝", cor: "#D4824A",
+    contratos: [
+      { id:"parceria", icon:"🌱", name:"Parceria Comercial", desc:"Acordo de participação entre sócios informais", tags:[], gen:"parceria",
+        fields:[
+          {k:"parte1_nome",l:"Nome do 1º parceiro",t:"text",p:"Lucas Empreendedor"},
+          {k:"parte1_cpf",l:"CPF do 1º parceiro",t:"text",p:"000.000.000-00"},
+          {k:"parte2_nome",l:"Nome do 2º parceiro",t:"text",p:"Fernanda Negócios"},
+          {k:"parte2_cpf",l:"CPF do 2º parceiro",t:"text",p:"000.000.000-00"},
+          {k:"objeto",l:"O que vão fazer juntos",t:"textarea",p:"Operação de food truck de lanches"},
+          {k:"parte1_percentual",l:"% do 1º parceiro",t:"number",p:"60"},
+          {k:"parte2_percentual",l:"% do 2º parceiro",t:"number",p:"40"},
+          {k:"duracao_meses",l:"Duração (meses)",t:"number",p:"24"},
+          {k:"data_inicio",l:"Data de início",t:"date"},
+        ]},
+      { id:"comodato", icon:"📦", name:"Comodato (Empréstimo de Bem)", desc:"Empréstimo gratuito de objeto ou equipamento", tags:[], gen:"comodato",
+        fields:[
+          {k:"comodante_nome",l:"Nome de quem empresta",t:"text",p:"Renata Torres"},
+          {k:"comodante_cpf",l:"CPF de quem empresta",t:"text",p:"000.000.000-00"},
+          {k:"comodatario_nome",l:"Nome de quem recebe",t:"text",p:"Marcos Dias"},
+          {k:"comodatario_cpf",l:"CPF de quem recebe",t:"text",p:"000.000.000-00"},
+          {k:"bem",l:"Descrição detalhada do bem",t:"textarea",p:"Mesa de escritório em MDF 160x70cm"},
+          {k:"finalidade",l:"Para que será usado",t:"text",p:"home office"},
+          {k:"prazo_meses",l:"Prazo (meses)",t:"number",p:"6"},
+          {k:"data_inicio",l:"Data de início",t:"date"},
+        ]},
+      { id:"comodato-veiculo", icon:"🚙", name:"Comodato de Veículo", desc:"Empréstimo gratuito de automóvel", tags:[], gen:"comodatoVeiculo",
+        fields:[
+          {k:"comodante_nome",l:"Nome de quem empresta",t:"text",p:"Pai"},
+          {k:"comodante_cpf",l:"CPF de quem empresta",t:"text",p:"000.000.000-00"},
+          {k:"comodatario_nome",l:"Nome de quem recebe",t:"text",p:"Filho"},
+          {k:"comodatario_cpf",l:"CPF de quem recebe",t:"text",p:"000.000.000-00"},
+          {k:"marca_modelo",l:"Marca e modelo",t:"text",p:"Volkswagen Gol 1.0"},
+          {k:"placa",l:"Placa",t:"text",p:"DEF-5678"},
+          {k:"ano",l:"Ano",t:"text",p:"2018"},
+          {k:"chassi",l:"Chassi (opcional)",t:"text",p:""},
+          {k:"finalidade",l:"Finalidade do uso",t:"text",p:"deslocamento para trabalho"},
+          {k:"prazo_meses",l:"Prazo (meses)",t:"number",p:"3"},
+          {k:"seguro",l:"Responsável pelo seguro",t:"select",o:["comodatario","comodante"]},
+          {k:"data_inicio",l:"Data de início",t:"date"},
+        ]},
+      { id:"cessao-direitos", icon:"📜", name:"Cessão de Direitos", desc:"Transferência de direitos autorais, imagem, créditos etc.", tags:[], gen:"cessaoDireitos",
+        fields:[
+          {k:"cedente_nome",l:"Nome do cedente",t:"text",p:"Artista Criativo"},
+          {k:"cedente_cpf",l:"CPF do cedente",t:"text",p:"000.000.000-00"},
+          {k:"cessionario_nome",l:"Nome do cessionário",t:"text",p:"Agência Cultural"},
+          {k:"cessionario_cpf",l:"CPF/CNPJ do cessionário",t:"text",p:"00.000.000/0001-00"},
+          {k:"direitos",l:"Direitos cedidos",t:"textarea",p:"Direitos de uso de imagem das fotos do evento X"},
+          {k:"onerosa",l:"Cessão paga?",t:"select",o:["não","sim"]},
+          {k:"valor",l:"Valor da cessão (R$)",t:"number",p:"2000"},
+          {k:"extensao",l:"Extensão",t:"select",o:["total e definitiva","temporária — 1 ano","temporária — 2 anos","temporária — 5 anos"]},
+          {k:"exclusiva",l:"É exclusiva?",t:"select",o:["não","sim"]},
+          {k:"data_inicio",l:"Data de início",t:"date"},
+        ]},
+      { id:"sigilo-nda", icon:"🔐", name:"Acordo de Sigilo (NDA)", desc:"Confidencialidade em negociações e projetos", tags:[], gen:"sigilo",
+        fields:[
+          {k:"divulgador_nome",l:"Nome de quem divulga info.",t:"text",p:"Startup Inovação"},
+          {k:"divulgador_cpf",l:"CPF/CNPJ do divulgador",t:"text",p:"00.000.000/0001-00"},
+          {k:"receptor_nome",l:"Nome de quem recebe info.",t:"text",p:"Investidor Fundo XY"},
+          {k:"receptor_cpf",l:"CPF/CNPJ do receptor",t:"text",p:"000.000.000-00"},
+          {k:"contexto",l:"Contexto da negociação",t:"textarea",p:"negociação de investimento seed"},
+          {k:"prazo_anos",l:"Prazo de sigilo (anos)",t:"number",p:"3"},
+          {k:"multa",l:"Multa por violação (R$)",t:"number",p:"50000"},
+          {k:"data_inicio",l:"Data de início",t:"date"},
+        ]},
+      { id:"uniao-estavel", icon:"💍", name:"União Estável", desc:"Contrato de reconhecimento de união estável", tags:[], gen:"uniaoEstavel",
+        fields:[
+          {k:"parte1_nome",l:"Nome do(a) 1º companheiro(a)",t:"text",p:"Alexandre Costa"},
+          {k:"parte1_cpf",l:"CPF do(a) 1º companheiro(a)",t:"text",p:"000.000.000-00"},
+          {k:"parte1_nasc",l:"Data de nascimento (1º)",t:"date"},
+          {k:"parte1_estado",l:"Estado civil anterior (1º)",t:"select",o:["solteiro(a)","divorciado(a)","viúvo(a)"]},
+          {k:"parte2_nome",l:"Nome do(a) 2º companheiro(a)",t:"text",p:"Bianca Santos"},
+          {k:"parte2_cpf",l:"CPF do(a) 2º companheiro(a)",t:"text",p:"000.000.000-00"},
+          {k:"parte2_nasc",l:"Data de nascimento (2º)",t:"date"},
+          {k:"parte2_estado",l:"Estado civil anterior (2º)",t:"select",o:["solteiro(a)","divorciado(a)","viúvo(a)"]},
+          {k:"regime",l:"Regime de bens",t:"select",o:["comunhão parcial de bens","separação total de bens","comunhão universal de bens"]},
+          {k:"data_inicio",l:"Data de início da união",t:"date"},
+        ]},
+    ]},
+  { categoria: "Negócios", emoji: "🏭", cor: "#C44A4A",
+    contratos: [
+      { id:"exclusividade", icon:"🎯", name:"Exclusividade Comercial", desc:"Acordo de distribuição ou revenda exclusiva", tags:[], gen:"exclusividadeVendas",
+        fields:[
+          {k:"fornecedor_nome",l:"Nome do fornecedor",t:"text",p:"Fábrica Premium Ltda"},
+          {k:"fornecedor_cpf",l:"CNPJ do fornecedor",t:"text",p:"00.000.000/0001-00"},
+          {k:"distribuidor_nome",l:"Nome do distribuidor exclusivo",t:"text",p:"Distribuidora Norte"},
+          {k:"distribuidor_cpf",l:"CNPJ/CPF do distribuidor",t:"text",p:"00.000.000/0002-00"},
+          {k:"produtos",l:"Produtos com exclusividade",t:"textarea",p:"Linha Premium de camisetas e bonés"},
+          {k:"territorio",l:"Território exclusivo",t:"text",p:"Amazonas, Pará e Acre"},
+          {k:"volume_minimo",l:"Volume mínimo mensal (R$)",t:"number",p:"20000"},
+          {k:"prazo_meses",l:"Prazo (meses)",t:"number",p:"12"},
+          {k:"data_inicio",l:"Data de início",t:"date"},
+        ]},
+      { id:"fornecimento", icon:"📦", name:"Contrato de Fornecimento", desc:"Fornecimento contínuo de produtos ou insumos", tags:[], gen:"fornecimento",
+        fields:[
+          {k:"fornecedor_nome",l:"Nome do fornecedor",t:"text",p:"Atacadista Geral"},
+          {k:"fornecedor_cpf",l:"CNPJ do fornecedor",t:"text",p:"00.000.000/0001-00"},
+          {k:"comprador_nome",l:"Nome do comprador",t:"text",p:"Restaurante Bom Gosto"},
+          {k:"comprador_cpf",l:"CNPJ/CPF do comprador",t:"text",p:"00.000.000/0002-00"},
+          {k:"produto",l:"Produto(s) fornecido(s)",t:"textarea",p:"Hortaliças frescas (alface, tomate, rúcula)"},
+          {k:"quantidade",l:"Quantidade",t:"text",p:"50 kg"},
+          {k:"frequencia",l:"Frequência",t:"select",o:["por semana","por mês","a cada 15 dias","conforme pedido"]},
+          {k:"preco_unit",l:"Preço unitário (R$)",t:"number",p:"8"},
+          {k:"minimo",l:"Pedido mínimo",t:"text",p:"20 kg"},
+          {k:"prazo_entrega",l:"Prazo de entrega (dias úteis)",t:"number",p:"2"},
+          {k:"duracao_meses",l:"Duração do contrato (meses)",t:"number",p:"6"},
+          {k:"pagamento",l:"Prazo de pagamento",t:"select",o:["À vista na entrega","7 dias","15 dias","30 dias"]},
+          {k:"data_inicio",l:"Data de início",t:"date"},
+        ]},
+      { id:"franquia", icon:"🏪", name:"Franquia Simples", desc:"Licença de uso de marca e modelo de negócio", tags:[], gen:"franquia",
+        fields:[
+          {k:"franqueador_nome",l:"Nome do franqueador",t:"text",p:"Rede Fast Burguer"},
+          {k:"franqueador_cnpj",l:"CNPJ do franqueador",t:"text",p:"00.000.000/0001-00"},
+          {k:"franqueado_nome",l:"Nome do franqueado",t:"text",p:"Guilherme Empreendedor"},
+          {k:"franqueado_cpf",l:"CPF/CNPJ do franqueado",t:"text",p:"000.000.000-00"},
+          {k:"marca",l:"Nome da franquia/marca",t:"text",p:"Fast Burguer"},
+          {k:"territorio",l:"Território exclusivo",t:"text",p:"bairro Centro, Curitiba — PR"},
+          {k:"taxa_inicial",l:"Taxa inicial (R$)",t:"number",p:"30000"},
+          {k:"royalties",l:"Royalties mensais (%)",t:"number",p:"5"},
+          {k:"fundo_mkt",l:"Fundo de marketing (%)",t:"number",p:"2"},
+          {k:"prazo_anos",l:"Prazo (anos)",t:"number",p:"5"},
+          {k:"data_inicio",l:"Data de início",t:"date"},
+        ]},
+    ]},
+];
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let credits = 5;
+let currentContract = null;
+let currentText = "";
+
+function updateCredits() {
+  document.getElementById("credits-display").textContent = credits;
+}
+
+// ─── SCREENS ─────────────────────────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ─── CATALOG RENDER ──────────────────────────────────────────────────────────
+function buildTag(t) {
+  const map = { popular: ["popular", "Mais popular"], atenção: ["atencao", "⚠️ Atenção"], "título executivo": ["exec", "Título executivo"] };
+  const [cls, label] = map[t] || ["popular", t];
+  return `<span class="tag tag-${cls}">${label}</span>`;
+}
+
+function renderCatalog(filter = "") {
+  const catalog = document.getElementById("catalog");
+  const q = filter.toLowerCase().trim();
+
+  let html = "";
+  let totalVisible = 0;
+
+  for (const cat of CATALOG) {
+    const visible = cat.contratos.filter(ct =>
+      !q || ct.name.toLowerCase().includes(q) || ct.desc.toLowerCase().includes(q) || cat.categoria.toLowerCase().includes(q)
+    );
+    if (!visible.length) continue;
+    totalVisible += visible.length;
+
+    html += `<div class="cat-section">
+      <div class="cat-header">
+        <span style="font-size:18px">${cat.emoji}</span>
+        <span class="cat-label" style="color:${cat.cor}">${cat.categoria}</span>
+        <div class="cat-line" style="background:linear-gradient(to right,${cat.cor}33,transparent)"></div>
+        <span class="cat-count">${visible.length} modelo${visible.length !== 1 ? "s" : ""}</span>
+      </div>
+      <div class="contracts-grid">`;
+
+    for (const ct of visible) {
+      html += `<div class="contract-card" onclick="selectContract('${ct.id}')">
+        <div class="card-top">
+          <span class="card-icon">${ct.icon}</span>
+          <div class="card-tags">${(ct.tags||[]).map(buildTag).join("")}</div>
+        </div>
+        <div class="card-name">${ct.name}</div>
+        <div class="card-desc">${ct.desc}</div>
+        <div class="card-foot">
+          <span class="card-credit">🪙 1 crédito</span>
+          <button class="card-btn">Gerar →</button>
+        </div>
+      </div>`;
+    }
+    html += `</div></div>`;
+  }
+
+  if (!totalVisible) {
+    html = `<div class="no-results" style="display:block">
+      <div class="no-results-icon">🔍</div>
+      <p>Nenhum contrato encontrado para "${filter}".</p>
+    </div>`;
+  }
+
+  html += `<div class="info-strip">
+    ${[["🪙","R$ 50 = 50 créditos","1 contrato = 1 crédito"],["♾️","Créditos não expiram","Use quando quiser"],["📄","Download imediato","Pronto para assinar"],["🔒","Modelo padrão","Não é consultoria jurídica"]].map(([i,t,s]) =>
+      `<div><div class="info-item-icon">${i}</div><div class="info-item-title">${t}</div><div class="info-item-sub">${s}</div></div>`
+    ).join("")}
+  </div>`;
+
+  catalog.innerHTML = html;
+}
+
+function filterContracts(q) {
+  renderCatalog(q);
+}
+
+// ─── FORM ────────────────────────────────────────────────────────────────────
+function selectContract(id) {
+  for (const cat of CATALOG) {
+    const ct = cat.contratos.find(c => c.id === id);
+    if (ct) { currentContract = ct; break; }
+  }
+  if (!currentContract) return;
+
+  document.getElementById("form-icon").textContent = currentContract.icon;
+  document.getElementById("form-title").textContent = currentContract.name;
+
+  const half = Math.ceil(currentContract.fields.length / 2);
+  const leftFields = currentContract.fields.slice(0, half);
+  const rightFields = currentContract.fields.slice(half);
+
+  function renderFields(fields) {
+    return fields.map(f => {
+      let input;
+      if (f.t === "textarea") {
+        input = `<textarea id="f_${f.k}" placeholder="${f.p||""}"></textarea>`;
+      } else if (f.t === "select") {
+        input = `<select id="f_${f.k}"><option value="">Selecione...</option>${(f.o||[]).map(o => `<option value="${o}">${o}</option>`).join("")}</select>`;
+      } else {
+        input = `<input type="${f.t}" id="f_${f.k}" placeholder="${f.p||""}">`;
+      }
+      return `<div class="field"><label>${f.l}</label>${input}</div>`;
+    }).join("");
+  }
+
+  const grid = document.getElementById("form-left-col");
+  grid.innerHTML = `<div>${renderFields(leftFields)}</div><div>${renderFields(rightFields)}</div>`;
+
+  const btn = document.getElementById("btn-generate");
+  btn.disabled = credits < 1;
+  btn.textContent = credits < 1 ? "Sem créditos — recarregue" : "✦ Gerar contrato — 1 crédito";
+
+  showScreen("form-screen");
+}
+
+function generateContract() {
+  if (!currentContract || credits < 1) return;
+
+  const data = {};
+  currentContract.fields.forEach(f => {
+    const el = document.getElementById("f_" + f.k);
+    if (el) data[f.k] = el.value;
+  });
+
+  const btn = document.getElementById("btn-generate");
+  btn.disabled = true;
+  btn.textContent = "⏳ Gerando contrato...";
+
+  setTimeout(() => {
+    const text = G[currentContract.gen](data);
+    currentText = text;
+    credits--;
+    updateCredits();
+
+    document.getElementById("result-title").textContent = currentContract.name;
+    document.getElementById("contract-output").textContent = text;
+
+    showScreen("result-screen");
+
+    btn.disabled = false;
+    btn.textContent = "✦ Gerar contrato — 1 crédito";
+  }, 700);
+}
+
+function copyContract() {
+  navigator.clipboard.writeText(currentText).then(() => {
+    const btn = document.getElementById("btn-copy");
+    btn.textContent = "✓ Copiado!";
+    btn.classList.add("copied");
+    setTimeout(() => { btn.textContent = "📋 Copiar"; btn.classList.remove("copied"); }, 2000);
+  });
+}
+
+function downloadContract() {
+  const blob = new Blob([currentText], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = (currentContract?.name || "contrato").replace(/\s/g, "_") + ".txt";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ─── MODAL ───────────────────────────────────────────────────────────────────
+function openModal() {
+  document.getElementById("modal-overlay").classList.add("open");
+}
+function closeModal() {
+  document.getElementById("modal-overlay").classList.remove("open");
+}
+function buyCredits(amount) {
+  credits += amount;
+  updateCredits();
+  closeModal();
+  const btn = document.getElementById("btn-generate");
+  if (btn) { btn.disabled = false; btn.textContent = "✦ Gerar contrato — 1 crédito"; }
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+const total = CATALOG.reduce((s, c) => s + c.contratos.length, 0);
+document.getElementById("contract-count-badge").textContent = `${total} modelos disponíveis`;
+renderCatalog();
+</script>
+</body>
+</html>
